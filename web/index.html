@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f4f8f6">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('chat.theme') || 'mint';</script>
+  <title>实时聊天室</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="login" class="screen login">
+    <div class="login-card">
+      <div class="logo"><svg class="brand" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="currentColor"/><path d="M11 20a9 9 0 0 1 9-9h8a9 9 0 0 1 9 9v5a9 9 0 0 1-9 9h-6l-8 5 1-7a9 9 0 0 1-4-7Z" fill="var(--panel)"/><path d="M19 21v2m10-2v2" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>实时聊天室</div>
+      <p class="tagline">和朋友聊聊天，随时开一局。</p>
+      <form id="login-form">
+        <label>用户名
+          <input id="username" placeholder="输入用户名" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+        </label>
+        <label>密码
+          <input id="password" placeholder="至少 6 位" type="password" autocomplete="current-password" required>
+        </label>
+        <label id="nickname-row" hidden>昵称
+          <input id="nickname" autocomplete="nickname">
+        </label>
+        <div class="row">
+          <button type="button" class="ghost" id="register-btn">注册</button>
+          <button type="submit" id="login-submit" class="primary">登录</button>
+        </div>
+      </form>
+      <p class="status" id="login-status"></p>
+    </div>
+  </div>
+
+  <div id="app" class="screen app" hidden>
+    <header class="topbar">
+      <button class="icon" id="menu-btn" aria-label="会话列表"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <svg class="brand" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="currentColor"/><path d="M11 20a9 9 0 0 1 9-9h8a9 9 0 0 1 9 9v5a9 9 0 0 1-9 9h-6l-8 5 1-7a9 9 0 0 1-4-7Z" fill="var(--panel)"/><path d="M19 21v2m10-2v2" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <div class="title">
+        <h1 id="conv-title">实时聊天室</h1>
+        <span id="conv-sub" class="sub"></span>
+      </div>
+      <button class="icon" id="group-btn" aria-label="会话操作" hidden>⋯</button>
+      <button class="icon" id="play-btn" aria-label="游戏中心" title="游戏中心"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h8c3 0 4 3 5 8l.5 3c.3 3-2.2 4-4.2 2l-3-3H9.7l-3 3c-2 2-4.5 1-4.2-2l.5-3c1-5 2-8 5-8Z"/><path d="M6 11h4M8 9v4m7-1h.2M18 10h.2"/></svg></button>
+      <button class="icon" id="theme-btn" aria-label="切换主题"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14.5a9 9 0 0 1-11.3-11A9 9 0 1 0 20.8 14.5Z"/></svg></button>
+      <button class="icon" id="profile-btn" aria-label="我的资料"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg></button>
+      <button class="icon" id="logout-btn" aria-label="退出"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-13 5 5-5 5m-7-5h12"/></svg></button>
+    </header>
+
+    <div class="body">
+      <aside id="sidebar" class="sidebar">
+        <label class="search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="filter" type="search" placeholder="搜索会话" aria-label="搜索会话"></label>
+        <div class="tabs">
+          <button class="tab active" data-tab="friends">好友</button>
+          <button class="tab" data-tab="groups">群聊</button>
+        </div>
+        <div class="side-actions" id="side-actions"></div>
+        <ul id="conv-list" class="conv-list"></ul>
+      </aside>
+
+      <main class="chat">
+        <div class="welcome"><svg class="brand" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="currentColor"/><path d="M11 20a9 9 0 0 1 9-9h8a9 9 0 0 1 9 9v5a9 9 0 0 1-9 9h-6l-8 5 1-7a9 9 0 0 1-4-7Z" fill="var(--panel)"/><path d="M19 21v2m10-2v2" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><h2>想找谁聊聊？</h2>从左侧选择好友或群聊</div>
+        <div id="messages" class="messages"></div>
+        <button id="new-tip" class="new-tip" hidden>有新消息 ↓</button>
+        <footer class="composer">
+          <button id="plus-btn" class="icon plus" aria-label="更多">+</button>
+          <textarea id="text" rows="1" maxlength="2000" aria-label="消息" enterkeyhint="send" placeholder="说点什么…"></textarea>
+          <button id="send-btn" class="primary send" aria-label="发送"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+        </footer>
+      </main>
+    </div>
+
+    <div id="sheet" class="sheet" hidden>
+      <div class="sheet-panel" id="sheet-panel"></div>
+    </div>
+
+    <div id="viewer" class="viewer" hidden>
+      <img id="viewer-img" alt="图片">
+    </div>
+
+    <div id="game" class="game" hidden>
+      <div class="game-panel">
+        <div class="game-head">
+          <span id="game-state">五子棋</span>
+          <div class="game-actions">
+            <button class="ghost" id="game-resign">认输</button>
+            <button class="ghost" id="game-close">关闭</button>
+          </div>
+        </div>
+        <canvas id="game-canvas" width="520" height="520"></canvas>
+      </div>
+    </div>
+
+    <div id="draw" class="draw" hidden>
+      <div class="draw-bar">
+        <div class="swatches" id="swatches"></div>
+        <div class="widths" id="widths">
+          <button class="chip active" data-width="3">细</button>
+          <button class="chip" data-width="6">中</button>
+          <button class="chip" data-width="12">粗</button>
+        </div>
+        <button class="chip" id="eraser-btn">橡皮</button>
+        <button class="chip" id="undo-btn">撤销</button>
+        <button class="chip" id="clear-btn">清空</button>
+      </div>
+      <canvas id="draw-canvas"></canvas>
+      <div class="draw-actions">
+        <button class="ghost" id="draw-cancel">取消</button>
+        <button class="primary" id="draw-send">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+  <script src="/party.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

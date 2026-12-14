@@ -1,0 +1,23 @@
+# 依赖与构建产物
+out/
+*.class
+
+# 本地配置（含数据库密码）
+config.properties
+
+# 运行时数据
+.tmp/
+uploads/
+sources.txt
+
+# 教学原件、个人填写版和本机测试输出
+request/
+.screenshots/
+shots/
+*（自填版）.docx
+*综合实训报告*.docx
+~$*
+*.log
+.env
+.idea/
+*.iml

@@ -1,0 +1,9 @@
+# 复制为 config.properties 后填写本机信息
+http.port=8080
+tcp.port=9000
+udp.port=9001
+
+db.url=jdbc:mysql://localhost:3306/chatroom?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+db.user=root
+db.password=这里填本机 MySQL 密码
+upload.dir=uploads
